@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
 import type { Attempt, MoveRecord } from '../../../shared/types';
 import { limbNames } from '../../limbs';
 import { failures } from '../../actions';
+import { CalibrationEvidence } from '../../calibration';
 
-defineProps<{ attempt: Attempt; frame: MoveRecord; step: number }>();
+const props = defineProps<{ attempt: Attempt; frame: MoveRecord; step: number }>();
 defineEmits<{ jump: [index: number]; close: [] }>();
+
+const calibrationStep = computed(() => props.attempt.moves.findIndex(move => move.calibration));
+const alternateBasis = computed(() => props.frame.calibration
+  ? null
+  : calibrationStep.value >= 0 ? props.attempt.moves[calibrationStep.value].calibration ?? null : props.attempt.calibration ?? null);
 </script>
 
 <template>
@@ -24,6 +31,13 @@ defineEmits<{ jump: [index: number]; close: [] }>();
       <div><dt>离点支撑余量</dt><dd>{{ frame.support.margin }}</dd></div>
       <div><dt>落点支撑余量</dt><dd>{{ frame.landing.margin }}</dd></div>
     </dl>
+    <CalibrationEvidence v-if="frame.calibration" :basis="frame.calibration" />
+    <div v-else-if="alternateBasis" class="alternate-calibration">
+      <button type="button" class="text-button" @click="$emit('jump', calibrationStep >= 0 ? calibrationStep : 0)">
+        {{ calibrationStep >= 0 ? `本次挑战的第 ${calibrationStep + 1} 步使用了压力标定，点此跳转` : '查看本次挑战使用的压力标定' }}
+      </button>
+      <CalibrationEvidence :basis="alternateBasis" />
+    </div>
     <p v-if="frame.failure" class="action-warning" role="status">{{ failures[frame.failure] }}</p>
   </section>
 </template>

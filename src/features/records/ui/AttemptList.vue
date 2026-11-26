@@ -16,7 +16,7 @@ defineEmits<{ open: [item: Attempt] }>();
       <button v-for="item in attempts" :key="item.id" @click="$emit('open',item)">
         <span class="outcome" :class="item.result">{{ item.result === 'success' ? '完攀' : '坠落' }}</span>
         <b>{{ routes.find(route => route.id === item.routeId)?.name ?? item.routeId }}</b>
-        <span>{{ item.moves.length }} 步</span>
+        <span>{{ item.moves.length }} 步<span v-if="item.moves.some(move => move.calibration)" class="calib-dot" title="含压力标定依据"> · 标定</span></span>
         <ChevronRight :size="15" />
       </button>
     </div>

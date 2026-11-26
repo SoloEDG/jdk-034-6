@@ -5,6 +5,7 @@ import { balance, useLimbs } from '../features/limbs';
 import { useStamina } from '../features/stamina';
 import { useActions } from '../features/actions';
 import { useRecords } from '../features/records';
+import { useCalibration } from '../features/calibration';
 
 export function useChallenge() {
   const wall = useWall();
@@ -12,6 +13,8 @@ export function useChallenge() {
   const stamina = useStamina(wall.route.value.energy);
   const actions = useActions(wall.route, limbs.contacts, limbs.selected, stamina.remaining);
   const records = useRecords();
+  const calibration = useCalibration(wall.route, limbs.contacts);
+  calibration.captureDraft();
   const shownRoute = computed(() => routes.find(item => item.id === records.active.value?.routeId) ?? wall.route.value);
   const shownContacts = computed(() => {
     const frame = records.frame.value;
@@ -33,6 +36,8 @@ export function useChallenge() {
     limbs.reset(wall.route.value.start);
     stamina.reset(wall.route.value.energy);
     actions.reset();
+    calibration.applied.value = null;
+    calibration.captureDraft();
   }
   function chooseLimb(limb: Limb) {
     if (locked.value) return;
@@ -43,15 +48,21 @@ export function useChallenge() {
     if (locked.value) return;
     const move = actions.execute();
     if (!move) return;
+    const calibrationBasis = calibration.consumeApplied();
+    if (calibrationBasis) move.calibration = calibrationBasis;
     stamina.spend(move.cost);
-    if (!move.failure) limbs.land(move.next);
+    if (!move.failure) {
+      limbs.land(move.next);
+      calibration.captureDraft();
+    }
     if (actions.result.value) {
       records.add(wall.route.value.id, actions.result.value, actions.moves.value);
     }
   }
 
   return {
-    ...wall, ...limbs, ...stamina, ...actions, ...records, shownRoute, shownContacts, shownBalance,
+    ...wall, ...limbs, ...stamina, ...actions, ...records, ...calibration,
+    shownRoute, shownContacts, shownBalance,
     shownStates, targetMark, locked, start, chooseLimb, execute, chooseHold: actions.choose,
   };
 }

@@ -90,6 +90,26 @@ h2 { font-weight: 700; font-size: 15px; }
 .low .energy-meter i { background: #f3947f; }
 .balance-line { padding: 0 15px 12px; font-size: 13px; color: var(--muted); }
 .balance-line b { color: #cfdec9; font-size: 13px; }
+.calibration-entry {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px;
+  width: calc(100% - 30px); margin: 0 15px 10px; padding: 10px 11px;
+  border: 1px solid #6c7645; border-radius: 7px; background: linear-gradient(135deg, #3b472b, #263d32);
+  color: #ffe08a; text-align: left;
+}
+.calibration-entry:hover { border-color: var(--yellow); filter: brightness(1.08); }
+.calibration-entry span { display: grid; gap: 2px; min-width: 0; }
+.calibration-entry b { font-size: 13px; color: #ffe08a; }
+.calibration-entry small { font-size: 11px; color: var(--muted); }
+.applied-calibration {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 15px 10px; padding: 8px 10px; border: 1px solid #7fae72; border-radius: 6px; background: #294638;
+}
+.applied-calibration span { display: grid; gap: 2px; }
+.applied-calibration b { font-size: 12px; color: #d8f0c8; }
+.applied-calibration small { font-size: 10px; color: #a9c1a5; }
+.applied-calibration button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 4px; background: #3b5b49; }
+.text-button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: #b9d2a7; font-size: 12px; padding: 2px; text-align: left; }
+.alternate-calibration { margin-top: 8px; }
 .console-section { padding: 13px 15px; border-top: 1px solid var(--line); }
 .limb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
 .limb-button { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; border: 1px solid #4c6053; background: #253a31; border-radius: 5px; min-height: 43px; padding: 5px 6px; white-space: nowrap; }
@@ -121,6 +141,7 @@ h2 { font-weight: 700; font-size: 15px; }
 .attempt-list button:hover { background: #324e40; }
 .outcome { font-weight: 700; color: #ffb3a4; }
 .outcome.success { color: #bfdf9e; }
+.calib-dot { color: #ffe08a; font-weight: 700; }
 @media (max-width: 1120px) {
   .dashboard { grid-template-columns: minmax(0, 1fr) 260px; }
   .routes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 0; }

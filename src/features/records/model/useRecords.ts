@@ -9,7 +9,11 @@ export function useRecords() {
   const stored = ref(true);
   const frame = computed(() => active.value?.moves[step.value] ?? null);
   function add(routeId: string, result: Attempt['result'], moves: MoveRecord[]) {
-    const item = { id: crypto.randomUUID(), routeId, result, moves: [...moves], at: Date.now() };
+    const calibration = [...moves].reverse().find(move => move.calibration)?.calibration;
+    const item: Attempt = {
+      id: crypto.randomUUID(), routeId, result, moves: [...moves], at: Date.now(),
+      ...(calibration ? { calibration } : {}),
+    };
     attempts.value = [item, ...attempts.value].slice(0, 30);
     stored.value = saveAttempts(window.localStorage, attempts.value);
   }

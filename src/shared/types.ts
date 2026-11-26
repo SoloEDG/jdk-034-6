@@ -52,6 +52,46 @@ export interface MoveRecord extends Preview {
   before: Contacts;
   energyBefore: number;
   energyAfter: number;
+  calibration?: CalibrationBasis;
+}
+
+export type CalibrationMeasurementKind = 'total' | 'difference' | 'local';
+
+export interface CalibrationMeasurement {
+  id: string;
+  kind: CalibrationMeasurementKind;
+  origin: 'baseline' | 'followup';
+  /** Center reading for total pressure or left-minus-right difference. */
+  value?: number;
+  /** Symmetric instrument error for value readings. */
+  error?: number;
+  limb?: Limb;
+  /** Inclusive local sensor interval, in N. */
+  low?: number;
+  high?: number;
+}
+
+export interface CalibrationLoad {
+  limb: Limb;
+  holdId: string;
+  min: number;
+  max: number;
+  selected: number;
+  fx: number;
+  fy: number;
+}
+
+export interface CalibrationBasis {
+  schema: 'crux-calibration-v1';
+  at: number;
+  routeId: string;
+  contacts: Contacts;
+  scheme: 'balanced' | 'minimum' | 'maximum';
+  measurements: CalibrationMeasurement[];
+  loads: CalibrationLoad[];
+  hardest: Limb | null;
+  followUpsUsed: number;
+  followUpLimit: number;
 }
 
 export interface Attempt {
@@ -60,4 +100,5 @@ export interface Attempt {
   result: 'success' | 'fall';
   moves: MoveRecord[];
   at: number;
+  calibration?: CalibrationBasis;
 }
